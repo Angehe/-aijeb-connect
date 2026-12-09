@@ -3263,6 +3263,20 @@ padding-top:150px;
   <span>Visiteurs en ligne</span>
   <strong id="statVisiteursEnLigne">—</strong>
 </div>
+  <div class="stat-card">
+  <span>Visiteurs aujourd’hui</span>
+  <strong id="statVisiteursAujourdhui">—</strong>
+</div>
+
+<div class="stat-card">
+  <span>Visiteurs cette semaine</span>
+  <strong id="statVisiteursSemaine">—</strong>
+</div>
+
+<div class="stat-card">
+  <span>Visiteurs uniques</span>
+  <strong id="statVisiteursTotal">—</strong>
+</div>
     </div>
       <div class="dashboard-section">
         <h2>Activité récente</h2>
@@ -3707,27 +3721,53 @@ async function signalerPresenceAIJEB() {
 }
 
 async function mettreAJourVisiteursEnLigne() {
-  const compteur =
+  const compteurEnLigne =
     document.getElementById('statVisiteursEnLigne');
+
+  const compteurAujourdhui =
+    document.getElementById('statVisiteursAujourdhui');
+
+  const compteurSemaine =
+    document.getElementById('statVisiteursSemaine');
+
+  const compteurTotal =
+    document.getElementById('statVisiteursTotal');
 
   try {
     const { data, error } =
-      await sb.rpc('count_active_site_visitors');
+      await sb.rpc('get_site_visitor_stats');
 
     if (error) throw error;
 
-    if (compteur) {
-      compteur.textContent = String(data ?? 0);
-    }
-  } catch (error) {
-    if (compteur) {
-      compteur.textContent = '—';
+    const stats = Array.isArray(data) ? data[0] : data;
+
+    if (compteurEnLigne) {
+      compteurEnLigne.textContent =
+        String(stats?.active_now ?? 0);
     }
 
-    console.warn('Compteur visiteurs indisponible', error);
+    if (compteurAujourdhui) {
+      compteurAujourdhui.textContent =
+        String(stats?.today ?? 0);
+    }
+
+    if (compteurSemaine) {
+      compteurSemaine.textContent =
+        String(stats?.this_week ?? 0);
+    }
+
+    if (compteurTotal) {
+      compteurTotal.textContent =
+        String(stats?.total_unique ?? 0);
+    }
+
+  } catch (error) {
+    console.warn(
+      'Statistiques visiteurs indisponibles',
+      error
+    );
   }
 }
-
 async function synchroniserPresenceAIJEB() {
   await signalerPresenceAIJEB();
   await mettreAJourVisiteursEnLigne();
