@@ -3259,6 +3259,10 @@ padding-top:150px;
   <span>Taux de membres à jour</span>
   <strong id="statTauxMembresAJour">— %</strong>
 </div>
+      <div class="stat-card">
+  <span>Visiteurs en ligne</span>
+  <strong id="statVisiteursEnLigne">—</strong>
+</div>
     </div>
       <div class="dashboard-section">
         <h2>Activité récente</h2>
@@ -3675,7 +3679,70 @@ padding-top:150px;
     SUPABASE_URL,
     SUPABASE_KEY
   );
+// =========================
+// PRESENCE EN TEMPS REEL
+// =========================
 
+function getAIJEBVisitorId() {
+  let id = localStorage.getItem('aijebVisitorId');
+
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('aijebVisitorId', id);
+  }
+
+  return id;
+}
+
+const aijebVisitorId = getAIJEBVisitorId();
+
+async function signalerPresenceAIJEB() {
+  try {
+    await sb.rpc('ping_site_presence', {
+      p_visitor_id: aijebVisitorId
+    });
+  } catch (error) {
+    console.warn('Présence AIJEB indisponible', error);
+  }
+}
+
+async function mettreAJourVisiteursEnLigne() {
+  const compteur =
+    document.getElementById('statVisiteursEnLigne');
+
+  try {
+    const { data, error } =
+      await sb.rpc('count_active_site_visitors');
+
+    if (error) throw error;
+
+    if (compteur) {
+      compteur.textContent = String(data ?? 0);
+    }
+  } catch (error) {
+    if (compteur) {
+      compteur.textContent = '—';
+    }
+
+    console.warn('Compteur visiteurs indisponible', error);
+  }
+}
+
+async function synchroniserPresenceAIJEB() {
+  await signalerPresenceAIJEB();
+  await mettreAJourVisiteursEnLigne();
+}
+
+synchroniserPresenceAIJEB();
+
+setInterval(signalerPresenceAIJEB, 45000);
+setInterval(mettreAJourVisiteursEnLigne, 30000);
+
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden) {
+    synchroniserPresenceAIJEB();
+  }
+});
 
   const emailInput = document.getElementById('email');
   const message = document.getElementById('message');
