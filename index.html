@@ -3092,7 +3092,70 @@ padding-top:150px;
     </button>
 
   </div>
+async function verifierMembreDepuisQR() {
+  
+</section>
+ <section
+  id="publicVerificationMembre"
+  style="
+    display:none;
+    padding:70px 6vw;
+    background:#f6f8f4;
+  "
+>
+  <div style="
+    max-width:720px;
+    margin:auto;
+    background:white;
+    border:1px solid #dfe7e1;
+    border-top:6px solid #0b6b3a;
+    border-radius:22px;
+    padding:35px;
+    box-shadow:0 12px 35px rgba(16,36,62,.10);
+    text-align:center;
+  ">
 
+    <img
+      src="logo-aijeb.png.png"
+      alt="AIJEB"
+      style="width:90px; margin-bottom:15px;"
+    >
+
+    <h2 style="
+      margin:0;
+      color:#10243e;
+      font-size:28px;
+    ">
+      Vérification d’un membre AIJEB
+    </h2>
+
+    <p style="color:#667085;">
+      Plateforme officielle AIJEB Connect
+    </p>
+
+    <div
+      id="verificationMembreResultat"
+      style="
+        margin-top:25px;
+        padding:25px;
+        background:#f8faf9;
+        border-radius:16px;
+        text-align:left;
+      "
+    >
+      Vérification en cours...
+    </div>
+
+    <div style="
+      margin-top:25px;
+      font-size:12px;
+      color:#98a2b3;
+    ">
+      Les informations affichées proviennent directement
+      du registre officiel AIJEB Connect.
+    </div>
+
+  </div>
 </section>
   <!-- CONTACT -->
   <section id="publicContact" style="
@@ -8892,11 +8955,120 @@ if (btnPersonnelDepuisPublic) {
     publicGalerieListe.appendChild(carte);
   });
 }
+ async function verifierMembreDepuisQR() {
+  const params = new URLSearchParams(window.location.search);
+  const numeroMembre = params.get('membre');
+
+  if (!numeroMembre) {
+    return;
+  }
+
+  const sectionVerification =
+    document.getElementById('publicVerificationMembre');
+
+  const resultat =
+    document.getElementById('verificationMembreResultat');
+
+  const publicPage =
+    document.getElementById('publicPageAIJEB');
+
+  if (publicPage) {
+    publicPage.classList.remove('hidden');
+  }
+
+  if (sectionVerification) {
+    sectionVerification.style.display = 'block';
+  }
+
+  const { data, error } = await sb.rpc(
+    'verifier_membre_aijeb',
+    {
+      p_numero_membre: numeroMembre
+    }
+  );
+
+  if (error) {
+    resultat.innerHTML = `
+      <div style="color:#b42318;">
+        Impossible de vérifier ce membre actuellement.
+      </div>
+    `;
+    return;
+  }
+
+  const membre =
+    Array.isArray(data) ? data[0] : data;
+
+  if (!membre) {
+    resultat.innerHTML = `
+      <div style="
+        color:#b42318;
+        font-weight:700;
+        text-align:center;
+      ">
+        Membre non trouvé ou adhésion non validée.
+      </div>
+    `;
+    return;
+  }
+
+  const statutTexte =
+    membre.statut === 'actif'
+      ? 'Membre actif'
+      : 'Membre ' + membre.statut;
+
+  resultat.innerHTML = `
+    <div style="
+      text-align:center;
+      margin-bottom:22px;
+    ">
+      <div style="
+        display:inline-block;
+        padding:8px 16px;
+        border-radius:999px;
+        background:#e9f8ef;
+        color:#067647;
+        font-weight:800;
+      ">
+        ✓ Adhésion vérifiée
+      </div>
+    </div>
+
+    <div style="line-height:2;">
+      <strong>Nom :</strong>
+      ${membre.nom || ''} ${membre.prenoms || ''}
+      <br>
+
+      <strong>N° membre :</strong>
+      ${membre.numero_membre || ''}
+      <br>
+
+      <strong>Statut :</strong>
+      ${statutTexte}
+      <br>
+
+      <strong>Date d’adhésion :</strong>
+      ${membre.date_adhesion || 'Non renseignée'}
+      <br>
+
+      <strong>Section AIJEB :</strong>
+      ${membre.section_aijeb || 'Non renseignée'}
+    </div>
+  `;
+
+  setTimeout(function () {
+    sectionVerification.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }, 300);
+}
   // =========================
 // ETAT INITIAL AIJEB CONNECT
 // =========================
 window.addEventListener('load', function () {
-chargerActivitesPubliques();
+verifierMembreDepuisQR();
+  chargerActivitesPubliques();
     chargerGaleriePublique();
   const accueil = document.getElementById('welcomePage');
   const publicPage = document.getElementById('publicPageAIJEB');
