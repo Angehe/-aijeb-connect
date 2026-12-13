@@ -3956,7 +3956,16 @@ const adhesionsPage = document.getElementById('adhesionsPage');
 const retourDashboardAdhesions = document.getElementById('retourDashboardAdhesions');
   const adhesionsStatus = document.getElementById('adhesionsStatus')
 const adhesionsListe = document.getElementById('adhesionsListe');
-const btnCotisations = document.querySelector('[data-page="cotisations"]');
+const btnNouvelleAdhesion = document.getElementById('btnNouvelleAdhesion');
+const formulaireAdhesion = document.getElementById('formulaireAdhesion');
+const inputMembreAdhesion = document.getElementById('inputMembreAdhesion');
+const inputMontantAdhesion = document.getElementById('inputMontantAdhesion');
+const inputDateAdhesion = document.getElementById('inputDateAdhesion');
+const inputModeAdhesion = document.getElementById('inputModeAdhesion');
+const inputReferenceAdhesion = document.getElementById('inputReferenceAdhesion');
+const btnEnregistrerAdhesion = document.getElementById('btnEnregistrerAdhesion');
+const btnAnnulerAdhesion = document.getElementById('btnAnnulerAdhesion');
+  const btnCotisations = document.querySelector('[data-page="cotisations"]');
 const cotisationsPage = document.getElementById('cotisationsPage');
 const cotisationsStatus = document.getElementById('cotisationsStatus');
 const cotisationsListe = document.getElementById('cotisationsListe');
@@ -7032,6 +7041,47 @@ const profession = document.getElementById('nouvelleProfession').value.trim();
   };
 };
 btnAdhesions.onclick = async function () {
+async function chargerMembresPourAdhesion() {
+  inputMembreAdhesion.innerHTML =
+    '<option value="">Sélectionner un membre</option>';
+
+  const { data, error } = await sb
+    .from('membres')
+    .select('id, nom, prenoms')
+    .eq('statut', 'actif')
+    .order('nom', { ascending: true });
+
+  if (error) {
+    alert('Erreur lors du chargement des membres : ' + error.message);
+    return;
+  }
+
+  (data || []).forEach(function (membre) {
+    const option = document.createElement('option');
+
+    option.value = membre.id;
+    option.textContent =
+      (membre.nom || '') + ' ' + (membre.prenoms || '');
+
+    inputMembreAdhesion.appendChild(option);
+  });
+}
+
+btnNouvelleAdhesion.onclick = async function () {
+  formulaireAdhesion.style.display = 'block';
+
+  inputMontantAdhesion.value = 5000;
+  inputReferenceAdhesion.value = '';
+
+  const aujourdHui = new Date().toISOString().split('T')[0];
+  inputDateAdhesion.value = aujourdHui;
+
+  await chargerMembresPourAdhesion();
+};
+
+btnAnnulerAdhesion.onclick = function () {
+  formulaireAdhesion.style.display = 'none';
+};  
   masquerPagesPrincipales();
 
   const dashboardMain = document.querySelector('.dashboard-main');
