@@ -7082,6 +7082,74 @@ btnNouvelleAdhesion.onclick = async function () {
 btnAnnulerAdhesion.onclick = function () {
   formulaireAdhesion.style.display = 'none';
 };  
+ btnEnregistrerAdhesion.onclick = async function () {
+  const membreId = inputMembreAdhesion.value;
+  const montant = Number(inputMontantAdhesion.value || 0);
+  const datePaiement = inputDateAdhesion.value;
+  const modePaiement = inputModeAdhesion.value;
+  const referencePaiement = inputReferenceAdhesion.value.trim();
+
+  if (!membreId) {
+    alert('Veuillez sélectionner un membre.');
+    return;
+  }
+
+  if (!montant || montant <= 0) {
+    alert('Veuillez renseigner un montant valide.');
+    return;
+  }
+
+  if (!datePaiement) {
+    alert('Veuillez renseigner la date du paiement.');
+    return;
+  }
+
+  const { data: adhesionExistante, error: erreurVerification } = await sb
+    .from('adhesions')
+    .select('id')
+    .eq('membre_id', membreId)
+    .limit(1);
+
+  if (erreurVerification) {
+    alert('Erreur : ' + erreurVerification.message);
+    return;
+  }
+
+  if (adhesionExistante && adhesionExistante.length > 0) {
+    alert('Ce membre possède déjà une adhésion enregistrée.');
+    return;
+  }
+
+  btnEnregistrerAdhesion.disabled = true;
+  btnEnregistrerAdhesion.textContent = 'Enregistrement...';
+
+  const { error } = await sb
+    .from('adhesions')
+    .insert({
+      membre_id: membreId,
+      montant: montant,
+      date_paiement: datePaiement,
+      mode_paiement: modePaiement,
+      reference_paiement: referencePaiement || null,
+      statut: 'paye'
+    });
+
+  btnEnregistrerAdhesion.disabled = false;
+  btnEnregistrerAdhesion.textContent = 'Enregistrer l’adhésion';
+
+  if (error) {
+    alert('Erreur : ' + error.message);
+    return;
+  }
+
+  alert('Adhésion enregistrée avec succès.');
+
+  formulaireAdhesion.style.display = 'none';
+
+  await chargerStatsDashboard();
+
+  btnAdhesions.click();
+};
   masquerPagesPrincipales();
 
   const dashboardMain = document.querySelector('.dashboard-main');
