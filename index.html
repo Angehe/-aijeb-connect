@@ -3344,13 +3344,110 @@ padding-top:150px;
 
 
   <div id="adhesionsPage" class="hidden">
-  <h2>Adhésions</h2>
-  <p id="adhesionsStatus">Gestion des adhésions AIJEB</p>
-    <div id="adhesionsListe"></div>
+
+  <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  ">
+    <div>
+      <h2 style="margin-bottom:5px;">Adhésions</h2>
+      <p id="adhesionsStatus" style="margin:0;">
+        Gestion des adhésions AIJEB
+      </p>
+    </div>
+
+    <button
+      id="btnNouvelleAdhesion"
+      type="button"
+      style="width:auto; padding:12px 20px;"
+    >
+      + Nouvelle adhésion manuelle
+    </button>
+  </div>
+
+  <div
+    id="formulaireAdhesion"
+    style="
+      display:none;
+      background:white;
+      padding:22px;
+      border-radius:16px;
+      margin-bottom:22px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    "
+  >
+
+    <h3 style="margin-top:0;">Nouvelle adhésion manuelle</h3>
+
+    <label>Membre</label>
+    <select id="inputMembreAdhesion">
+      <option value="">Sélectionner un membre</option>
+    </select>
+
+    <label>Montant payé</label>
+    <input
+      id="inputMontantAdhesion"
+      type="number"
+      value="15000"
+    >
+
+    <label>Date du paiement</label>
+    <input
+      id="inputDateAdhesion"
+      type="date"
+    >
+
+    <label>Mode de paiement</label>
+    <select id="inputModeAdhesion">
+      <option value="MTN Mobile Money">MTN Mobile Money</option>
+      <option value="Moov Money">Moov Money</option>
+      <option value="Espèces">Espèces</option>
+      <option value="Virement bancaire">Virement bancaire</option>
+      <option value="Autre">Autre</option>
+    </select>
+
+    <label>Référence du paiement</label>
+    <input
+      id="inputReferenceAdhesion"
+      type="text"
+      placeholder="Facultatif"
+    >
+
+    <div style="
+      display:flex;
+      gap:10px;
+      margin-top:18px;
+      flex-wrap:wrap;
+    ">
+      <button
+        id="btnEnregistrerAdhesion"
+        type="button"
+        style="width:auto;"
+      >
+        Enregistrer l’adhésion
+      </button>
+
+      <button
+        id="btnAnnulerAdhesion"
+        type="button"
+        style="width:auto;"
+      >
+        Annuler
+      </button>
+    </div>
+
+  </div>
+
+  <div id="adhesionsListe"></div>
 
   <button id="retourDashboardAdhesions">
     Retour au tableau de bord
   </button>
+
 </div>
 <div id="cotisationsPage" class="hidden">
   <h2>Cotisations</h2>
